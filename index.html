@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HTML/CSS/JS Playground</title>
+
+<!-- CodeMirror CSS -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/codemirror.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/theme/dracula.min.css">
+
+<!-- CodeMirror JS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/mode/htmlmixed/htmlmixed.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/mode/css/css.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/mode/javascript/javascript.min.js"></script>
+
+<style>
+body, html {
+    margin:0; height:100%; font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    display:flex; flex-direction:column; transition: background 0.3s;
+}
+body.light { background:#f0f2f5; color:#111; }
+body.dark { background:#1e1e2f; color:#eee; }
+
+.top-bar {
+    display:flex; justify-content:space-between; align-items:center;
+    padding:15px 20px; box-shadow:0 4px 6px rgba(0,0,0,0.1);
+    transition: background 0.3s;
+}
+.top-bar h1 { margin:0; font-size:20px; font-weight:600; }
+.top-bar button { padding:5px 10px; cursor:pointer; border:none; border-radius:5px; background:#4b6cb7; color:white; transition:0.3s; }
+.top-bar button:hover { background:#182848; }
+
+.container {
+    flex:1; display:flex; height:calc(100% - 60px); overflow:hidden; border-radius:10px;
+}
+.editor-container { display:flex; flex-direction:column; transition:all 0.3s ease; }
+.tabs { display:flex; background:#2c2c3c; border-bottom:2px solid #444; }
+.tabs button { flex:1; padding:12px; cursor:pointer; border:none; background:transparent; color:#ccc; font-weight:500; transition:0.3s; position:relative; overflow:hidden; }
+.tabs button.active { background:#4b6cb7; color:white; font-weight:600; }
+.CodeMirror { flex:1; height:100%; transition:all 0.3s; }
+
+.preview-container { flex:1; display:flex; flex-direction:column; background:white; border-left:2px solid #ddd; border-radius:0 10px 10px 0; overflow:hidden; position:relative; }
+iframe { width:100%; height:50%; border:none; opacity:0; animation:fadeIn 0.3s forwards; }
+#console { flex:1; background:#111; color:#0f0; padding:10px; font-family:monospace; overflow:auto; }
+
+#dragbar { width:5px; cursor:col-resize; background:#ccc; }
+@keyframes fadeIn { from{opacity:0;} to{opacity:1;} }
+
+@media(max-width:900px){
+    .container { flex-direction:column; }
+    .editor-container, .preview-container { width:100%; height:50%; }
+    #dragbar { width:100%; height:5px; cursor:row-resize; }
+}
+/* Responsive adjustments */
+@media (max-width: 900px) {
+    .container {
+        flex-direction: column;
+        height: auto;
+    }
+
+    .editor-container, .preview-container {
+        width: 100%;
+        height: 50%;
+        border-radius: 0;
+    }
+
+    #dragbar {
+        width: 100%;
+        height: 5px;
+        cursor: row-resize;
+    }
+
+    .tabs button {
+        font-size: 14px;
+        padding: 8px;
+    }
+
+    .CodeMirror {
+        font-size: 14px;
+    }
+
+    #console {
+        font-size: 12px;
+        padding: 5px;
+    }
+}
+
+/* Extra small screens (mobile) */
+@media (max-width: 500px) {
+    .top-bar {
+        flex-direction: column;
+        gap: 10px;
+        padding: 10px;
+    }
+
+    .top-bar h1 {
+        font-size: 16px;
+        text-align: center;
+    }
+
+    .top-bar button {
+        padding: 5px 8px;
+        font-size: 12px;
+    }
+
+    .tabs button {
+        padding: 6px;
+    }
+}
+
+</style>
+</head>
+<body class="light">
+
+<div class="top-bar">
+    <h1>live changes can shown of HTML/CSS/JS</h1>
+    <button id="theme-toggle">Toggle</button>
+</div>
+
+<div class="container">
+    <div class="editor-container" id="editorContainer" style="width:50%;">
+        <div class="tabs">
+            <button class="active" data-lang="html">HTML</button>
+            <button data-lang="css">CSS</button>
+            <button data-lang="js">JS</button>
+        </div>
+        <textarea id="code-editor"><h1>Aasalamuaalikum sir!</h1></textarea>
+    </div>
+    <div id="dragbar"></div>
+    <div class="preview-container">
+        <iframe id="preview"></iframe>
+        <div id="console"></div>
+    </div>
+</div>
+
+<script>
+let currentLang='html';
+let code={ html:'<h1>Hello World!</h1>', css:'h1{color:blue;}', js:'console.log("welcome in JS");' };
+
+// Initialize CodeMirror
+const editor=CodeMirror.fromTextArea(document.getElementById('code-editor'),{
+    mode:'htmlmixed', theme:'dracula', lineNumbers:true, autofocus:true
+});
+
+// Tab switching
+document.querySelectorAll('.tabs button').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+        document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        code[currentLang]=editor.getValue();
+        currentLang=btn.getAttribute('data-lang');
+        editor.setOption('mode', currentLang==='css'?'css': currentLang==='js'?'javascript':'htmlmixed');
+        editor.setValue(code[currentLang]);
+    });
+});
+
+// Live preview + console
+function updatePreview(){
+    code[currentLang]=editor.getValue();
+    const iframe=document.getElementById('preview');
+    const consoleDiv=document.getElementById('console');
+    consoleDiv.innerHTML='';
+    const jsWrapped=`(function(){const console={log:function(...args){parent.document.getElementById('console').innerHTML+=args.join(' ')+'<br>';}};${code.js}})();`;
+    iframe.srcdoc=`<style>${code.css}</style>${code.html}<script>${jsWrapped}<\/script>`;
+}
+
+// Auto-update on typing
+editor.on('change', updatePreview);
+updatePreview();
+
+// Theme toggle
+document.getElementById('theme-toggle').addEventListener('click',()=>{
+    document.body.classList.toggle('dark');
+    document.body.classList.toggle('light');
+});
+
+// Resizable editor
+const dragbar=document.getElementById('dragbar');
+const editorContainer=document.getElementById('editorContainer');
+let dragging=false;
+dragbar.addEventListener('mousedown',()=>{ dragging=true; });
+document.addEventListener('mouseup',()=>{ dragging=false; });
+document.addEventListener('mousemove',(e)=>{
+    if(!dragging) return;
+    let newWidth=e.clientX;
+    if(window.innerWidth<900){ newWidth=e.clientY; editorContainer.style.height=newWidth+'px'; } 
+    else { editorContainer.style.width=newWidth+'px'; }
+});
+</script>
+
+</body>
+</html>
